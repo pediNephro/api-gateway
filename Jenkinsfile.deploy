@@ -1,0 +1,29 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh '''
+                    kubectl config use-context kind-pedinephro-cluster
+                    kubectl set image deployment/gateway gateway=azizos07/gateway:latest -n pedinephro
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Gateway deployment updated successfully!'
+        }
+        failure {
+            echo 'Gateway deployment failed!'
+        }
+    }
+}
